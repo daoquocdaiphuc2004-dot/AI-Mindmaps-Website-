@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ứng dụng AI trong học ngôn ngữ bằng Mindmap</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(34,211,238,0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(168,85,247,0.20), transparent 32%),
+        radial-gradient(circle at bottom left, rgba(236,72,153,0.16), transparent 26%),
+        linear-gradient(180deg, #f8fbff 0%, #eef6ff 35%, #f8f5ff 100%);
+      color: #16324f;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 10px 30px rgba(66, 91, 140, 0.10);
+    }
+
+    .hero-blob::before,
+    .hero-blob::after {
+      content: "";
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(8px);
+      z-index: 0;
+    }
+
+    .hero-blob::before {
+      width: 260px;
+      height: 260px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.30), rgba(20,184,166,0.22));
+      top: -60px;
+      right: -40px;
+    }
+
+    .hero-blob::after {
+      width: 220px;
+      height: 220px;
+      background: linear-gradient(135deg, rgba(236,72,153,0.24), rgba(168,85,247,0.24));
+      bottom: -50px;
+      left: -40px;
+    }
+
+    .section-reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .section-reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .floating {
+      animation: floating 4s ease-in-out infinite;
+    }
+
+    .floating-delay {
+      animation: floating 5.5s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .shine-card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .shine-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.55) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 0.9s ease;
+      z-index: 0;
+    }
+
+    .shine-card:hover::before {
+      transform: translateX(120%);
+    }
+
+    .timeline-line {
+      background: linear-gradient(180deg, #38bdf8, #8b5cf6, #14b8a6, #ec4899);
+    }
+
+    .grid-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 18px 42px rgba(80, 99, 160, 0.18);
+    }
+
+    .nav-link {
+      position: relative;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, #3b82f6, #a855f7, #14b8a6);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .lang-active {
+      background: linear-gradient(135deg, #2563eb, #8b5cf6);
+      color: white;
+      box-shadow: 0 10px 20px rgba(99,102,241,0.25);
+    }
+
+    .doodle {
+      position: absolute;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+
+    .placeholder-frame {
+      background:
+        linear-gradient(135deg, rgba(59,130,246,0.10), rgba(168,85,247,0.10), rgba(20,184,166,0.10)),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255,255,255,0.45),
+          rgba(255,255,255,0.45) 12px,
+          rgba(255,255,255,0.65) 12px,
+          rgba(255,255,255,0.65) 24px
+        );
+    }
+
+    .hero-title {
+      font-family: "Manrope", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .soft-ring {
+      box-shadow: 0 0 0 1px rgba(99,102,241,0.10), 0 12px 40px rgba(76, 95, 149, 0.12);
+    }
+
+    .icon-chip {
+      background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(168,85,247,0.14));
+      border: 1px solid rgba(99,102,241,0.12);
+    }
+
+    .embed-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      overflow: hidden;
+      border-radius: 1.5rem;
+    }
+
+    .embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .timeline-line {
+        left: 15px !important;
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto">
+   <header class="sticky top-0 z-50 w-full border-b border-white/50 bg-white/70 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-6">
+     <a href="#hero" class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 via-violet-500 to-teal-400 text-white soft-ring">
+       <i data-lucide="brain-circuit" class="h-5 w-5"></i>
+      </div>
+      <div>
+       <p class="text-sm font-semibold text-slate-800" data-i18n="brand">AI Mindmap</p>
+       <p class="text-xs text-slate-500">Language Learning</p>
+      </div></a>
+     <div class="hidden items-center gap-6 md:flex">
+      <a href="#intro" class="nav-link text-sm font-medium text-slate-700" data-i18n="nav_intro">Giới thiệu</a> <a href="#process" class="nav-link text-sm font-medium text-slate-700" data-i18n="nav_process">Quy trình</a> <a href="#products" class="nav-link text-sm font-medium text-slate-700" data-i18n="nav_products">Sản phẩm</a> <a href="#video" class="nav-link text-sm font-medium text-slate-700" data-i18n="nav_video">Video</a> <a href="#infographic" class="nav-link text-sm font-medium text-slate-700" data-i18n="nav_infographic">Infographic</a> <a href="#conclusion" class="nav-link text-sm font-medium text-slate-700" data-i18n="nav_conclusion">Kết luận</a>
+     </div>
+     <div class="flex items-center gap-2 rounded-full bg-white/80 p-1 soft-ring">
+      <button id="lang-vi" class="lang-btn lang-active rounded-full px-3 py-2 text-xs font-bold transition" aria-label="Chuyển sang tiếng Việt">VI</button> <button id="lang-en" class="lang-btn rounded-full px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-100" aria-label="Switch to English">EN</button>
+     </div>
+    </nav>
+   </header>
+   <main class="w-full">
+    <!-- HERO -->
+    <section id="hero" class="relative overflow-hidden px-4 pb-16 pt-10 md:px-6 md:pb-24 md:pt-14">
+     <div class="doodle floating left-[3%] top-[18%] hidden md:block">
+      <i data-lucide="book-open" class="h-14 w-14 text-blue-500"></i>
+     </div>
+     <div class="doodle floating-delay right-[8%] top-[22%] hidden md:block">
+      <i data-lucide="pen-tool" class="h-12 w-12 text-pink-500"></i>
+     </div>
+     <div class="doodle floating left-[10%] bottom-[12%] hidden md:block">
+      <i data-lucide="sparkles" class="h-12 w-12 text-violet-500"></i>
+     </div>
+     <div class="hero-blob section-reveal relative mx-auto grid max-w-7xl items-center gap-10 rounded-[2rem] px-2 md:grid-cols-2">
+      <div class="relative z-10">
+       <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-sm font-semibold text-blue-700 soft-ring">
+        <i data-lucide="bot" class="h-4 w-4"></i> <span data-i18n="hero_badge">AI • Education • Mindmap</span>
+       </div>
+       <h1 id="hero-title" class="hero-title text-4xl font-extrabold leading-tight text-slate-900 md:text-6xl">Ứng dụng AI trong học ngôn ngữ</h1>
+       <p id="hero-desc" class="mt-5 max-w-xl text-base leading-8 text-slate-600 md:text-lg">Sử dụng ChatGPT, Gemini và Canva AI để tạo mindmap học tập</p>
+       <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+        <a id="hero-button" href="#products" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 via-violet-500 to-teal-400 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-200 transition duration-300 hover:scale-[1.02] hover:shadow-xl"> <span>Xem sản phẩm</span> <i data-lucide="arrow-down" class="h-4 w-4"></i> </a> <a href="#process" class="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white/85 px-6 py-3 text-sm font-bold text-slate-700 transition hover:-translate-y-0.5 hover:border-violet-300 hover:text-violet-700 soft-ring"> <span data-i18n="hero_second_btn">Khám phá quy trình</span> <i data-lucide="map" class="h-4 w-4"></i> </a>
+       </div>
+       <div class="mt-10 flex flex-wrap gap-3">
+        <div class="icon-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-700">
+         <i data-lucide="languages" class="h-4 w-4 text-blue-600"></i> <span data-i18n="chip_1">Học ngôn ngữ</span>
+        </div>
+        <div class="icon-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-700">
+         <i data-lucide="brain" class="h-4 w-4 text-violet-600"></i> <span data-i18n="chip_2">Tư duy trực quan</span>
+        </div>
+        <div class="icon-chip inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-slate-700">
+         <i data-lucide="graduation-cap" class="h-4 w-4 text-teal-600"></i> <span data-i18n="chip_3">Học tập công nghệ</span>
+        </div>
+       </div>
+      </div>
+      <div class="section-reveal relative z-10">
+       <div class="glass shine-card relative rounded-[2rem] p-5 md:p-7">
+        <div class="relative z-10 grid gap-4">
+         <div class="flex items-center justify-between">
+          <div>
+           <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">AI Workflow</p>
+           <h2 class="mt-1 text-2xl font-extrabold text-slate-900">Mindmap Studio</h2>
+          </div>
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-400 via-violet-500 to-blue-500 text-white shadow-lg">
+           <i data-lucide="network" class="h-7 w-7"></i>
+          </div>
+         </div>
+         <div class="grid gap-3 sm:grid-cols-2">
+          <div class="rounded-2xl bg-white/85 p-4 soft-ring">
+           <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <i data-lucide="message-square-text" class="h-5 w-5"></i>
+           </div>
+           <p class="font-bold text-slate-800" data-i18n="hero_card_1_title">Nhập nội dung</p>
+           <p class="mt-1 text-sm text-slate-600" data-i18n="hero_card_1_desc">Đưa chủ đề vào AI để gợi ý kiến thức cốt lõi.</p>
+          </div>
+          <div class="rounded-2xl bg-white/85 p-4 soft-ring">
+           <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+            <i data-lucide="key-round" class="h-5 w-5"></i>
+           </div>
+           <p class="font-bold text-slate-800" data-i18n="hero_card_2_title">Từ khóa thông minh</p>
+           <p class="mt-1 text-sm text-slate-600" data-i18n="hero_card_2_desc">Lọc ý chính, nhóm nội dung và tạo cấu trúc rõ ràng.</p>
+          </div>
+          <div class="rounded-2xl bg-white/85 p-4 soft-ring">
+           <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+            <i data-lucide="spline" class="h-5 w-5"></i>
+           </div>
+           <p class="font-bold text-slate-800" data-i18n="hero_card_3_title">Mindmap trực quan</p>
+           <p class="mt-1 text-sm text-slate-600" data-i18n="hero_card_3_desc">Biến nội dung thành sơ đồ giúp hiểu và nhớ nhanh hơn.</p>
+          </div>
+          <div class="rounded-2xl bg-white/85 p-4 soft-ring">
+           <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-pink-50 text-pink-600">
+            <i data-lucide="palette" class="h-5 w-5"></i>
+           </div>
+           <p class="font-bold text-slate-800" data-i18n="hero_card_4_title">Thiết kế bằng Canva</p>
+           <p class="mt-1 text-sm text-slate-600" data-i18n="hero_card_4_desc">Hoàn thiện sản phẩm đẹp mắt và dễ chia sẻ.</p>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="mt-10 flex justify-center">
+      <a href="#intro" class="inline-flex items-center gap-2 rounded-full bg-white/85 px-5 py-3 text-sm font-semibold text-slate-700 soft-ring transition hover:-translate-y-1"> <span data-i18n="scroll_down">Cuộn xuống</span> <i data-lucide="chevron-down" class="h-4 w-4"></i> </a>
+     </div>
+    </section><!-- INTRO -->
+    <section id="intro" class="section-reveal px-4 py-14 md:px-6 md:py-20">
+     <div class="mx-auto grid max-w-7xl gap-8 md:grid-cols-[1.15fr_0.85fr]">
+      <div class="glass rounded-[2rem] p-7 md:p-10">
+       <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+        <i data-lucide="lightbulb" class="h-4 w-4"></i> <span data-i18n="intro_badge">Giới thiệu đề tài</span>
+       </div>
+       <h2 class="text-3xl font-extrabold text-slate-900 md:text-4xl" data-i18n="intro_title">AI hỗ trợ học ngôn ngữ theo cách trực quan hơn</h2>
+       <p class="mt-5 text-base leading-8 text-slate-600" data-i18n="intro_desc">Đề tài tập trung vào việc ứng dụng các công cụ AI như ChatGPT, Gemini và Canva AI để hỗ trợ học ngôn ngữ bằng mindmap. Mục tiêu là giúp người học tóm tắt kiến thức, hệ thống hóa từ vựng và ghi nhớ nội dung hiệu quả hơn qua sơ đồ tư duy trực quan.</p>
+      </div>
+      <div class="glass rounded-[2rem] p-7 md:p-10">
+       <div class="grid h-full place-items-center gap-5 text-center">
+        <div class="flex h-24 w-24 items-center justify-center rounded-[2rem] bg-gradient-to-br from-blue-500 via-violet-500 to-pink-400 text-white shadow-xl">
+         <i data-lucide="book-marked" class="h-11 w-11"></i>
+        </div>
+        <div>
+         <h3 class="text-2xl font-extrabold text-slate-900" data-i18n="intro_side_title">Mục tiêu</h3>
+         <p class="mt-3 text-slate-600 leading-8" data-i18n="intro_side_desc">Kết hợp công nghệ AI với phương pháp mindmap để biến việc học tiếng Anh trở nên khoa học, dễ hiểu và hấp dẫn hơn.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PROCESS -->
+    <section id="process" class="section-reveal px-4 py-14 md:px-6 md:py-20">
+     <div class="mx-auto max-w-7xl">
+      <div class="mb-10 text-center">
+       <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-700">
+        <i data-lucide="workflow" class="h-4 w-4"></i> <span data-i18n="process_badge">Quy trình thực hiện</span>
+       </div>
+       <h2 class="text-3xl font-extrabold text-slate-900 md:text-4xl" data-i18n="process_title">5 bước tạo mindmap bằng AI</h2>
+       <p class="mx-auto mt-4 max-w-3xl text-slate-600 leading-8" data-i18n="process_desc">Quy trình dưới đây mô tả cách chuyển một chủ đề học tập thành sản phẩm mindmap hoàn chỉnh, từ khâu nhập nội dung đến thiết kế cuối cùng.</p>
+      </div>
+      <div class="relative mx-auto max-w-5xl">
+       <div class="timeline-line absolute left-4 top-0 hidden h-full w-1 rounded-full md:block"></div>
+       <div class="space-y-6">
+        <div class="glass relative rounded-[1.75rem] p-6 md:ml-12 md:p-7">
+         <div class="absolute -left-3 top-7 hidden h-7 w-7 items-center justify-center rounded-full bg-blue-500 text-xs font-bold text-white shadow-lg md:flex">
+          1
+         </div>
+         <div class="flex flex-col gap-4 md:flex-row md:items-start">
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+           <i data-lucide="file-input" class="h-7 w-7"></i>
+          </div>
+          <div>
+           <h3 class="text-xl font-extrabold text-slate-900" data-i18n="step1_title">Bước 1: Nhập nội dung vào AI</h3>
+           <p class="mt-2 leading-8 text-slate-600" data-i18n="step1_desc">Người học đưa chủ đề hoặc đoạn kiến thức vào công cụ AI để bắt đầu quá trình phân tích nội dung.</p>
+          </div>
+         </div>
+        </div>
+        <div class="glass relative rounded-[1.75rem] p-6 md:ml-12 md:p-7">
+         <div class="absolute -left-3 top-7 hidden h-7 w-7 items-center justify-center rounded-full bg-violet-500 text-xs font-bold text-white shadow-lg md:flex">
+          2
+         </div>
+         <div class="flex flex-col gap-4 md:flex-row md:items-start">
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+           <i data-lucide="scan-search" class="h-7 w-7"></i>
+          </div>
+          <div>
+           <h3 class="text-xl font-extrabold text-slate-900" data-i18n="step2_title">Bước 2: Trích xuất từ khóa</h3>
+           <p class="mt-2 leading-8 text-slate-600" data-i18n="step2_desc">AI xác định các ý chính, từ khóa quan trọng và các nhóm nội dung liên quan để làm nền cho sơ đồ tư duy.</p>
+          </div>
+         </div>
+        </div>
+        <div class="glass relative rounded-[1.75rem] p-6 md:ml-12 md:p-7">
+         <div class="absolute -left-3 top-7 hidden h-7 w-7 items-center justify-center rounded-full bg-teal-500 text-xs font-bold text-white shadow-lg md:flex">
+          3
+         </div>
+         <div class="flex flex-col gap-4 md:flex-row md:items-start">
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
+           <i data-lucide="git-branch-plus" class="h-7 w-7"></i>
+          </div>
+          <div>
+           <h3 class="text-xl font-extrabold text-slate-900" data-i18n="step3_title">Bước 3: Tạo cấu trúc mindmap</h3>
+           <p class="mt-2 leading-8 text-slate-600" data-i18n="step3_desc">Từ các từ khóa đã có, nội dung được sắp xếp thành các nhánh lớn nhỏ để hình thành bộ khung mindmap rõ ràng.</p>
+          </div>
+         </div>
+        </div>
+        <div class="glass relative rounded-[1.75rem] p-6 md:ml-12 md:p-7">
+         <div class="absolute -left-3 top-7 hidden h-7 w-7 items-center justify-center rounded-full bg-pink-500 text-xs font-bold text-white shadow-lg md:flex">
+          4
+         </div>
+         <div class="flex flex-col gap-4 md:flex-row md:items-start">
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-pink-50 text-pink-600">
+           <i data-lucide="pen-square" class="h-7 w-7"></i>
+          </div>
+          <div>
+           <h3 class="text-xl font-extrabold text-slate-900" data-i18n="step4_title">Bước 4: Thiết kế bằng Canva</h3>
+           <p class="mt-2 leading-8 text-slate-600" data-i18n="step4_desc">Mindmap được đưa vào Canva để bố cục, phối màu, thêm biểu tượng và trình bày trực quan, đẹp mắt.</p>
+          </div>
+         </div>
+        </div>
+        <div class="glass relative rounded-[1.75rem] p-6 md:ml-12 md:p-7">
+         <div class="absolute -left-3 top-7 hidden h-7 w-7 items-center justify-center rounded-full bg-sky-500 text-xs font-bold text-white shadow-lg md:flex">
+          5
+         </div>
+         <div class="flex flex-col gap-4 md:flex-row md:items-start">
+          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+           <i data-lucide="badge-check" class="h-7 w-7"></i>
+          </div>
+          <div>
+           <h3 class="text-xl font-extrabold text-slate-900" data-i18n="step5_title">Bước 5: Hoàn thiện sản phẩm</h3>
+           <p class="mt-2 leading-8 text-slate-600" data-i18n="step5_desc">Sản phẩm cuối cùng là các mindmap phục vụ học ngôn ngữ, dễ dùng để ôn tập, trình bày và chia sẻ.</p>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- PRODUCTS -->
+    <section id="products" class="section-reveal px-4 py-14 md:px-6 md:py-20">
+     <div class="mx-auto max-w-7xl">
+      <div class="mb-10 text-center">
+       <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-700">
+        <i data-lucide="layout-grid" class="h-4 w-4"></i> <span data-i18n="products_badge">Sản phẩm Mindmap</span>
+       </div>
+       <h2 class="text-3xl font-extrabold text-slate-900 md:text-4xl" data-i18n="products_title">Danh sách chủ đề đã thực hiện</h2>
+       <p class="mx-auto mt-4 max-w-3xl text-slate-600 leading-8" data-i18n="products_desc">Các mindmap được thiết kế theo từng chủ đề tiếng Anh để hỗ trợ hệ thống hóa kiến thức và tăng hiệu quả ghi nhớ.</p>
+      </div>
+      <div id="product-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+       <!-- 10 cards, A4 portrait ratio -->
+      </div>
+     </div>
+    </section><!-- VIDEO -->
+    <section id="video" class="section-reveal px-4 py-14 md:px-6 md:py-20">
+     <div class="mx-auto max-w-7xl">
+      <div class="mb-10 text-center">
+       <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-pink-50 px-4 py-2 text-sm font-semibold text-pink-700">
+        <i data-lucide="video" class="h-4 w-4"></i> <span data-i18n="video_badge">Video Demo</span>
+       </div>
+       <h2 class="text-3xl font-extrabold text-slate-900 md:text-4xl" data-i18n="video_title">Minh họa quá trình thực hiện</h2>
+      </div>
+      <div class="glass rounded-[2rem] p-5 md:p-7">
+ <div class="embed-wrap soft-ring">
+  <iframe 
+    src="https://www.youtube.com/embed/wHm5UHlZCuU"
+    title="YouTube video"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+</div>
+     <p class="mt-4 text-center text-sm text-slate-400 italic">
+  ▶ Demo: AI Mindmap Workflow
+</p>
+      </div>
+     </div>
+    </section><!-- INFOGRAPHIC -->
+    <section id="infographic" class="section-reveal px-4 py-14 md:px-6 md:py-20">
+     <div class="mx-auto max-w-7xl">
+      <div class="mb-10 text-center">
+       <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+        <i data-lucide="image" class="h-4 w-4"></i> <span data-i18n="info_badge">Infographic</span>
+       </div>
+       <h2 class="text-3xl font-extrabold text-slate-900 md:text-4xl" data-i18n="info_title">Tóm tắt trực quan bằng infographic</h2>
+      </div>
+      <div class="glass rounded-[2rem] p-6 md:p-8">
+       <div class="placeholder-frame flex min-h-[320px] items-center justify-center rounded-[1.5rem] border border-dashed border-slate-300">
+        <img src="image/infro.jpg" loading="lazy" class="h-full w-full rounded-[1.5rem] object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=&quot;text-center text-slate-500&quot;>Infographic placeholder</div>';">
+       </div>
+       <p class="mt-5 text-center text-base leading-8 text-slate-600" data-i18n="info_caption">Khu vực này dùng để chèn infographic tổng hợp nội dung, quy trình và giá trị của việc ứng dụng AI vào học ngôn ngữ.</p>
+      </div>
+     </div>
+    </section><!-- CONCLUSION -->
+    <section id="conclusion" class="section-reveal px-4 py-14 md:px-6 md:py-20">
+     <div class="mx-auto max-w-7xl">
+      <div class="mb-10 text-center">
+       <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-violet-50 px-4 py-2 text-sm font-semibold text-violet-700">
+        <i data-lucide="sparkles" class="h-4 w-4"></i> <span data-i18n="conclusion_badge">Kết luận</span>
+       </div>
+       <h2 class="text-3xl font-extrabold text-slate-900 md:text-4xl" data-i18n="conclusion_title">Lợi ích của AI trong học ngôn ngữ</h2>
+      </div>
+      <div class="grid gap-6 md:grid-cols-3">
+       <div class="glass rounded-[1.75rem] p-7 text-center transition hover:-translate-y-2">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+         <i data-lucide="zap" class="h-8 w-8"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900" data-i18n="benefit1_title">Học nhanh hơn</h3>
+        <p class="mt-3 leading-8 text-slate-600" data-i18n="benefit1_desc">AI giúp rút gọn nội dung, phân tích ý chính và hỗ trợ tạo tài liệu học trong thời gian ngắn.</p>
+       </div>
+       <div class="glass rounded-[1.75rem] p-7 text-center transition hover:-translate-y-2">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+         <i data-lucide="brain-cog" class="h-8 w-8"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900" data-i18n="benefit2_title">Hiểu sâu hơn</h3>
+        <p class="mt-3 leading-8 text-slate-600" data-i18n="benefit2_desc">Mindmap giúp người học nhìn thấy mối liên kết giữa các kiến thức, từ đó hiểu bản chất tốt hơn.</p>
+       </div>
+       <div class="glass rounded-[1.75rem] p-7 text-center transition hover:-translate-y-2">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
+         <i data-lucide="infinity" class="h-8 w-8"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900" data-i18n="benefit3_title">Nhớ lâu hơn</h3>
+        <p class="mt-3 leading-8 text-slate-600" data-i18n="benefit3_desc">Hình ảnh, màu sắc và cấu trúc sơ đồ tư duy giúp tăng khả năng ghi nhớ lâu dài và ôn tập hiệu quả.</p>
+       </div>
+      </div>
+     </div>
+    </section>
+   </main>
+   <footer class="px-4 pb-8 pt-4 md:px-6">
+    <div class="mx-auto max-w-7xl">
+     <div class="glass rounded-[2rem] px-6 py-7 md:px-8">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+       <div>
+        <h3 id="footer-topic" class="text-xl font-extrabold text-slate-900">Ứng dụng AI trong học ngôn ngữ bằng Mindmap</h3>
+        <p class="mt-2 text-slate-600" id="footer-group">Nhóm thực hiện: ................................</p>
+       </div>
+       <div class="flex items-center gap-3 text-slate-500">
+        <i data-lucide="bot" class="h-5 w-5"></i> <i data-lucide="book-open" class="h-5 w-5"></i> <i data-lucide="brain" class="h-5 w-5"></i> <i data-lucide="cpu" class="h-5 w-5"></i>
+       </div>
+      </div>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    const defaultConfig = {
+      background_color: "#f8fbff",
+      surface_color: "#ffffff",
+      text_color: "#16324f",
+      primary_action_color: "#2563eb",
+      secondary_action_color: "#8b5cf6",
+      font_family: "Manrope",
+      font_size: 16,
+      hero_title_vi: "Ứng dụng AI trong học ngôn ngữ",
+      hero_title_en: "AI Applications in Language Learning",
+      hero_desc_vi: "Sử dụng ChatGPT, Gemini và Canva AI để tạo mindmap học tập",
+      hero_desc_en: "Use ChatGPT, Gemini, and Canva AI to create learning mindmaps",
+      button_text_vi: "Xem sản phẩm",
+      button_text_en: "View Products",
+      footer_topic_vi: "Ứng dụng AI trong học ngôn ngữ bằng Mindmap",
+      footer_topic_en: "Applying AI to Language Learning with Mindmaps",
+      footer_group_vi: "Nhóm thực hiện: Nhóm 4 - Thảo Vy - Yến Vy - Duyên - Phúc - Linh",
+      footer_group_en: "Created by: Group 4 - Thao Vy - Yen Vy - Duyen - Phuc - Linh"
+    };
+
+    const translations = {
+      vi: {
+        brand: "AI Mindmap",
+        nav_intro: "Giới thiệu",
+        nav_process: "Quy trình",
+        nav_products: "Sản phẩm",
+        nav_video: "Video",
+        nav_infographic: "Infographic",
+        nav_conclusion: "Kết luận",
+        hero_badge: "AI • Giáo dục • Mindmap",
+        hero_second_btn: "Khám phá quy trình",
+        chip_1: "Học ngôn ngữ",
+        chip_2: "Tư duy trực quan",
+        chip_3: "Học tập công nghệ",
+        scroll_down: "Cuộn xuống",
+        hero_card_1_title: "Nhập nội dung",
+        hero_card_1_desc: "Đưa chủ đề vào AI để gợi ý kiến thức cốt lõi.",
+        hero_card_2_title: "Từ khóa thông minh",
+        hero_card_2_desc: "Lọc ý chính, nhóm nội dung và tạo cấu trúc rõ ràng.",
+        hero_card_3_title: "Mindmap trực quan",
+        hero_card_3_desc: "Biến nội dung thành sơ đồ giúp hiểu và nhớ nhanh hơn.",
+        hero_card_4_title: "Thiết kế bằng Canva",
+        hero_card_4_desc: "Hoàn thiện sản phẩm đẹp mắt và dễ chia sẻ.",
+        intro_badge: "Giới thiệu đề tài",
+        intro_title: "AI hỗ trợ học ngôn ngữ theo cách trực quan hơn",
+        intro_desc: "Đề tài tập trung vào việc ứng dụng các công cụ AI như ChatGPT, Gemini và Canva AI để hỗ trợ học ngôn ngữ bằng mindmap. Mục tiêu là giúp người học tóm tắt kiến thức, hệ thống hóa từ vựng và ghi nhớ nội dung hiệu quả hơn qua sơ đồ tư duy trực quan.",
+        intro_side_title: "Mục tiêu",
+        intro_side_desc: "Kết hợp công nghệ AI với phương pháp mindmap để biến việc học tiếng Anh trở nên khoa học, dễ hiểu và hấp dẫn hơn.",
+        process_badge: "Quy trình thực hiện",
+        process_title: "5 bước tạo mindmap bằng AI",
+        process_desc: "Quy trình dưới đây mô tả cách chuyển một chủ đề học tập thành sản phẩm mindmap hoàn chỉnh, từ khâu nhập nội dung đến thiết kế cuối cùng.",
+        step1_title: "Bước 1: Nhập nội dung vào AI",
+        step1_desc: "Người học đưa chủ đề hoặc đoạn kiến thức vào công cụ AI để bắt đầu quá trình phân tích nội dung.",
+        step2_title: "Bước 2: Trích xuất từ khóa",
+        step2_desc: "AI xác định các ý chính, từ khóa quan trọng và các nhóm nội dung liên quan để làm nền cho sơ đồ tư duy.",
+        step3_title: "Bước 3: Tạo cấu trúc mindmap",
+        step3_desc: "Từ các từ khóa đã có, nội dung được sắp xếp thành các nhánh lớn nhỏ để hình thành bộ khung mindmap rõ ràng.",
+        step4_title: "Bước 4: Thiết kế bằng Canva",
+        step4_desc: "Mindmap được đưa vào Canva để bố cục, phối màu, thêm biểu tượng và trình bày trực quan, đẹp mắt.",
+        step5_title: "Bước 5: Hoàn thiện sản phẩm",
+        step5_desc: "Sản phẩm cuối cùng là các mindmap phục vụ học ngôn ngữ, dễ dùng để ôn tập, trình bày và chia sẻ.",
+        products_badge: "Sản phẩm Mindmap",
+        products_title: "Danh sách chủ đề đã thực hiện",
+        products_desc: "Các mindmap được thiết kế theo từng chủ đề tiếng Anh để hỗ trợ hệ thống hóa kiến thức và tăng hiệu quả ghi nhớ.",
+        video_badge: "Video Demo",
+        video_title: "Minh họa quá trình thực hiện",
+        video_note: "Thay VIDEO_ID_HERE bằng link video YouTube hoặc thay toàn bộ src bằng link nhúng phù hợp.",
+        info_badge: "Infographic",
+        info_title: "Tóm tắt trực quan bằng infographic",
+        info_caption: "Khu vực này dùng để chèn infographic tổng hợp nội dung, quy trình và giá trị của việc ứng dụng AI vào học ngôn ngữ.",
+        conclusion_badge: "Kết luận",
+        conclusion_title: "Lợi ích của AI trong học ngôn ngữ",
+        benefit1_title: "Học nhanh hơn",
+        benefit1_desc: "AI giúp rút gọn nội dung, phân tích ý chính và hỗ trợ tạo tài liệu học trong thời gian ngắn.",
+        benefit2_title: "Hiểu sâu hơn",
+        benefit2_desc: "Mindmap giúp người học nhìn thấy mối liên kết giữa các kiến thức, từ đó hiểu bản chất tốt hơn.",
+        benefit3_title: "Nhớ lâu hơn",
+        benefit3_desc: "Hình ảnh, màu sắc và cấu trúc sơ đồ tư duy giúp tăng khả năng ghi nhớ lâu dài và ôn tập hiệu quả."
+      },
+      en: {
+        brand: "AI Mindmap",
+        nav_intro: "Introduction",
+        nav_process: "Process",
+        nav_products: "Products",
+        nav_video: "Video",
+        nav_infographic: "Infographic",
+        nav_conclusion: "Conclusion",
+        hero_badge: "AI • Education • Mindmap",
+        hero_second_btn: "Explore the process",
+        chip_1: "Language learning",
+        chip_2: "Visual thinking",
+        chip_3: "Tech-enhanced study",
+        scroll_down: "Scroll down",
+        hero_card_1_title: "Input content",
+        hero_card_1_desc: "Send the topic to AI to generate core learning ideas.",
+        hero_card_2_title: "Smart keywords",
+        hero_card_2_desc: "Filter key ideas, group topics, and build a clear structure.",
+        hero_card_3_title: "Visual mindmap",
+        hero_card_3_desc: "Turn content into diagrams that improve understanding and memory.",
+        hero_card_4_title: "Design with Canva",
+        hero_card_4_desc: "Finish with a polished, shareable visual product.",
+        intro_badge: "Project introduction",
+        intro_title: "AI makes language learning more visual",
+        intro_desc: "This project focuses on using AI tools such as ChatGPT, Gemini, and Canva AI to support language learning through mindmaps. The goal is to help learners summarize knowledge, organize vocabulary, and remember content more effectively with visual structures.",
+        intro_side_title: "Goal",
+        intro_side_desc: "Combine AI technology with mindmapping so English learning becomes more structured, easier to understand, and more engaging.",
+        process_badge: "Workflow",
+        process_title: "5 steps to create an AI mindmap",
+        process_desc: "The workflow below shows how a learning topic becomes a complete mindmap product, from content input to final design.",
+        step1_title: "Step 1: Input content into AI",
+        step1_desc: "Learners provide a topic or a knowledge passage to an AI tool to start the content analysis process.",
+        step2_title: "Step 2: Extract keywords",
+        step2_desc: "AI identifies key ideas, important keywords, and related content groups as the foundation for the mindmap.",
+        step3_title: "Step 3: Build the mindmap structure",
+        step3_desc: "Based on the extracted keywords, the content is organized into major and minor branches to form a clear framework.",
+        step4_title: "Step 4: Design with Canva",
+        step4_desc: "The mindmap is brought into Canva for layout, color styling, icons, and a polished visual presentation.",
+        step5_title: "Step 5: Finalize the product",
+        step5_desc: "The final output is a set of language-learning mindmaps useful for review, presentation, and sharing.",
+        products_badge: "Mindmap products",
+        products_title: "Completed topic collection",
+        products_desc: "These mindmaps are designed around English topics to organize knowledge and improve retention.",
+        video_badge: "Video Demo",
+        video_title: "Process demonstration",
+        video_note: "Replace VIDEO_ID_HERE with a YouTube video ID or replace the full src with a suitable embed link.",
+        info_badge: "Infographic",
+        info_title: "Visual summary with infographic",
+        info_caption: "This area is for inserting an infographic that summarizes the content, process, and value of applying AI to language learning.",
+        conclusion_badge: "Conclusion",
+        conclusion_title: "Benefits of AI in language learning",
+        benefit1_title: "Learn faster",
+        benefit1_desc: "AI shortens content, analyzes key ideas, and helps create learning materials in less time.",
+        benefit2_title: "Understand deeper",
+        benefit2_desc: "Mindmaps help learners see relationships between ideas, making the core knowledge easier to understand.",
+        benefit3_title: "Remember longer",
+        benefit3_desc: "Visuals, colors, and mindmap structure improve long-term memory and make review more effective."
+      }
+    };
+
+    const productData = [
+      {
+        title_vi: "English Verb Tenses",
+        title_en: "English Verb Tenses",
+        img: "image/Mindmap1.jpg"
+      },
+      {
+        title_vi: "School Vocabulary",
+        title_en: "School Vocabulary",
+        img: "image/Mindmap2.jpg"
+      },
+      {
+        title_vi: "Technology Vocabulary",
+        title_en: "Technology Vocabulary",
+        img: "image/Mindmap3.jpg"
+      },
+      {
+        title_vi: "Environment English Vocabulary",
+        title_en: "Environment English Vocabulary",
+        img: "image/Mindmap4.jpg"
+      },
+      {
+        title_vi: "Agricultural English Vocabulary",
+        title_en: "Agricultural English Vocabulary",
+        img: "image/Mindmap5.jpg"
+      },
+      {
+        title_vi: "Jobs English Vocabulary",
+        title_en: "Jobs English Vocabulary",
+        img: "image/Mindmap6.jpg"
+      },
+      {
+        title_vi: "Economic English Vocabulary",
+        title_en: "Economic English Vocabulary",
+        img: "image/Mindmap7.jpg"
+      },
+      {
+        title_vi: "Entertainment English Vocabulary",
+        title_en: "Entertainment English Vocabulary",
+        img: "image/Mindmap8.jpg"
+      },
+      {
+        title_vi: "Animal English Vocabulary",
+        title_en: "Animal English Vocabulary",
+        img: "image/Mindmap9.jpg"
+      },
+      {
+        title_vi: "Ways to Practice English",
+        title_en: "Ways to Practice English",
+        img: "image/Mindmap10.jpg"
+      }
+    ];
+
+    let currentLang = "vi";
+
+    function buildProducts() {
+      const grid = document.getElementById("product-grid");
+      grid.innerHTML = "";
+
+      productData.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "grid-card glass shine-card overflow-hidden rounded-[1.75rem] transition duration-300";
+        card.innerHTML = `
+          <div class="placeholder-frame aspect-[210/297] overflow-hidden">
+            <img
+              src="${item.img}"
+              alt="${item.title_en}"
+              loading="lazy"
+              class="h-full w-full object-cover transition duration-500 hover:scale-105"
+              onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=&quot;flex h-full w-full items-center justify-center text-slate-500&quot;>Image placeholder</div>';"
+            />
+          </div>
+          <div class="relative z-10 p-5">
+            <div class="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/10 via-violet-500/10 to-teal-400/10 text-violet-700">
+              <i data-lucide="${index % 5 === 0 ? 'book-open' : index % 5 === 1 ? 'graduation-cap' : index % 5 === 2 ? 'cpu' : index % 5 === 3 ? 'leaf' : 'brain'}" class="h-5 w-5"></i>
+            </div>
+            <h3 class="product-title text-lg font-extrabold text-slate-900">${currentLang === "vi" ? item.title_vi : item.title_en}</h3>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+
+      document.documentElement.lang = lang === "vi" ? "vi" : "en";
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+
+      const config = (window.elementSdk && window.elementSdk.config) ? window.elementSdk.config : defaultConfig;
+      document.getElementById("hero-title").textContent = lang === "vi" ? (config.hero_title_vi || defaultConfig.hero_title_vi) : (config.hero_title_en || defaultConfig.hero_title_en);
+      document.getElementById("hero-desc").textContent = lang === "vi" ? (config.hero_desc_vi || defaultConfig.hero_desc_vi) : (config.hero_desc_en || defaultConfig.hero_desc_en);
+      document.querySelector("#hero-button span").textContent = lang === "vi" ? (config.button_text_vi || defaultConfig.button_text_vi) : (config.button_text_en || defaultConfig.button_text_en);
+      document.getElementById("footer-topic").textContent = lang === "vi" ? (config.footer_topic_vi || defaultConfig.footer_topic_vi) : (config.footer_topic_en || defaultConfig.footer_topic_en);
+      document.getElementById("footer-group").textContent = lang === "vi" ? (config.footer_group_vi || defaultConfig.footer_group_vi) : (config.footer_group_en || defaultConfig.footer_group_en);
+
+      buildProducts();
+
+      document.getElementById("lang-vi").classList.toggle("lang-active", lang === "vi");
+      document.getElementById("lang-en").classList.toggle("lang-active", lang === "en");
+      document.getElementById("lang-vi").classList.toggle("text-slate-600", lang !== "vi");
+      document.getElementById("lang-en").classList.toggle("text-slate-600", lang !== "en");
+    }
+
+    function setupReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll(".section-reveal").forEach(el => observer.observe(el));
+    }
+
+    function applyConfig(config) {
+      const merged = { ...defaultConfig, ...config };
+      document.body.style.background = `
+        radial-gradient(circle at top left, rgba(34,211,238,0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(168,85,247,0.20), transparent 32%),
+        radial-gradient(circle at bottom left, rgba(236,72,153,0.16), transparent 26%),
+        linear-gradient(180deg, ${merged.background_color} 0%, #eef6ff 35%, #f8f5ff 100%)
+      `;
+      document.body.style.color = merged.text_color;
+
+      document.querySelectorAll(".glass").forEach(el => {
+        el.style.backgroundColor = "rgba(255,255,255,0.72)";
+      });
+
+      document.querySelectorAll("h1, h2, h3, .hero-title").forEach(el => {
+        el.style.fontFamily = `${merged.font_family}, "Plus Jakarta Sans", sans-serif`;
+        el.style.color = merged.text_color;
+      });
+
+      document.querySelectorAll("p, a, span, button").forEach(el => {
+        el.style.fontFamily = `${merged.font_family}, "Plus Jakarta Sans", sans-serif`;
+      });
+
+      const base = Number(merged.font_size) || 16;
+      const heroTitle = document.getElementById("hero-title");
+      const heroDesc = document.getElementById("hero-desc");
+      const footerTopic = document.getElementById("footer-topic");
+      const footerGroup = document.getElementById("footer-group");
+
+      heroTitle.style.fontSize = `${base * 2.8}px`;
+      heroDesc.style.fontSize = `${base * 1.05}px`;
+      footerTopic.style.fontSize = `${base * 1.25}px`;
+      footerGroup.style.fontSize = `${base * 0.95}px`;
+
+      const heroButton = document.getElementById("hero-button");
+      heroButton.style.background = `linear-gradient(90deg, ${merged.primary_action_color}, ${merged.secondary_action_color}, #14b8a6)`;
+
+      applyLanguage(currentLang);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["hero_title_vi", config.hero_title_vi || defaultConfig.hero_title_vi],
+          ["hero_title_en", config.hero_title_en || defaultConfig.hero_title_en],
+          ["hero_desc_vi", config.hero_desc_vi || defaultConfig.hero_desc_vi],
+          ["hero_desc_en", config.hero_desc_en || defaultConfig.hero_desc_en],
+          ["button_text_vi", config.button_text_vi || defaultConfig.button_text_vi],
+          ["button_text_en", config.button_text_en || defaultConfig.button_text_en],
+          ["footer_topic_vi", config.footer_topic_vi || defaultConfig.footer_topic_vi],
+          ["footer_topic_en", config.footer_topic_en || defaultConfig.footer_topic_en],
+          ["footer_group_vi", config.footer_group_vi || defaultConfig.footer_group_vi],
+          ["footer_group_en", config.footer_group_en || defaultConfig.footer_group_en]
+        ])
+      });
+    }
+
+    document.getElementById("lang-vi").addEventListener("click", () => applyLanguage("vi"));
+    document.getElementById("lang-en").addEventListener("click", () => applyLanguage("en"));
+
+    buildProducts();
+    setupReveal();
+    applyConfig(window.elementSdk ? window.elementSdk.config : defaultConfig);
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e092af867d38942',t:'MTc3NDIyNDE1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
